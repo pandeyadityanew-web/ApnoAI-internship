@@ -113,6 +113,13 @@ To evaluate prompt quality, grounding, and fairness before final submission, Car
 
 > _Note: Specific numeric scores and qualitative logs from those runs are not hardcoded here; record actual run outputs during final deployment testing._
 
+
+## Resilience and transient Gemini errors
+
+The server-side Gemini request uses bounded automatic retries for transient network failures and temporary service errors (HTTP 500, 502, 503, and 504). It makes at most four attempts with short exponential backoff and jitter. A 429 response is retried only when Gemini supplies a short `Retry-After` value; quota errors are otherwise returned without repeatedly retrying. Invalid requests and non-transient API errors are not retried.
+
+If Gemini remains unavailable after the retry budget, the application returns a clear message so the user can try again shortly. This handles temporary provider capacity spikes without asking the user to click Analyze repeatedly.
+
 ## Security Considerations
 
 - **No client-side secrets:** `index.html` never holds or transmits an API key; all Gemini calls are routed through `/api/analyze`.
