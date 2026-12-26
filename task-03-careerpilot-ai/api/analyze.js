@@ -33,6 +33,17 @@ RULES:
 13. Do not assume that using one tool implies experience with another similar tool. For example, Flask does not establish FastAPI experience.
 14. Evaluate academic projects, independent projects and internships as valid practical experience, while clearly distinguishing them from professional employment.
 15. Never recommend fabricating skills, certifications, experience or project outcomes.
+16. DEGREE RELEVANCE:
+Never describe an academic degree as relevant solely because it is an undergraduate degree.
+Evaluate its actual discipline against the target role.
+17. EVIDENCE-BASED STRENGTHS:
+Distinguish between:
+- Demonstrated experience: supported by specific project or work evidence.
+- Listed skills: mentioned in the skills section but not demonstrated.
+- Transferable skills: relevant capabilities from different domains.
+Never describe a listed skill as hands-on experience without supporting evidence.
+18. ACADEMIC ACCURACY:
+You may recognise a candidate's CGPA or academic achievement independently of degree relevance. Do not combine academic performance with an unsupported claim of subject-matter relevance.
 `;
 
 const responseSchema = {
