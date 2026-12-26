@@ -47,6 +47,64 @@ const responseSchema = {
   required: ["ats_score", "summary", "strengths", "missing_keywords", "improvements"]
 };
 
+const MAX_GEMINI_ATTEMPTS = 4;
+const RETRYABLE_STATUS_CODES = new Set([500, 502, 503, 504]);
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function getRetryAfterMs(response) {
+  const retryAfter = response.headers.get("retry-after");
+  if (!retryAfter) return null;
+
+  const seconds = Number(retryAfter);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+
+  const date = Date.parse(retryAfter);
+  return Number.isNaN(date) ? null : Math.max(0, date - Date.now());
+}
+
+async function fetchGeminiWithRetry(endpoint, options) {
+  for (let attempt = 1; attempt <= MAX_GEMINI_ATTEMPTS; attempt += 1) {
+    let response;
+
+    try {
+      response = await fetch(endpoint, options);
+    } catch (error) {
+      if (attempt === MAX_GEMINI_ATTEMPTS) {
+        throw error;
+      }
+
+      const backoffMs = Math.min(4000, 1000 * (2 ** (attempt - 1)));
+      const jitterMs = Math.floor(Math.random() * 250);
+      console.warn(`[Gemini] Network error; retrying attempt ${attempt + 1}/${MAX_GEMINI_ATTEMPTS}.`);
+      await sleep(backoffMs + jitterMs);
+      continue;
+    }
+
+    const retryAfterMs = getRetryAfterMs(response);
+    const retryable429 = response.status === 429 &&
+      retryAfterMs !== null &&
+      retryAfterMs <= 8000;
+    const retryable = RETRYABLE_STATUS_CODES.has(response.status) || retryable429;
+
+    if (response.ok || !retryable || attempt === MAX_GEMINI_ATTEMPTS) {
+      return response;
+    }
+
+    const backoffMs = Math.min(4000, 1000 * (2 ** (attempt - 1)));
+    const delayMs = retryAfterMs !== null && retryAfterMs <= 8000
+      ? Math.max(250, retryAfterMs)
+      : backoffMs + Math.floor(Math.random() * 250);
+
+    console.warn(`[Gemini] HTTP ${response.status}; retrying attempt ${attempt + 1}/${MAX_GEMINI_ATTEMPTS}.`);
+    await sleep(delayMs);
+  }
+
+  throw new Error("Gemini request failed after automatic retries.");
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -78,7 +136,7 @@ module.exports = async function handler(req, res) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   try {
-    const geminiResponse = await fetch(endpoint, {
+    const geminiResponse = await fetchGeminiWithRetry(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -104,11 +162,13 @@ module.exports = async function handler(req, res) {
     if (!geminiResponse.ok) {
       const message = result.error?.message || `Gemini API returned status ${geminiResponse.status}.`;
       const status = geminiResponse.status === 429 ? 429 : 502;
-      return res.status(status).json({
-        error: geminiResponse.status === 429
-          ? "Gemini rate limit reached. Wait a little and try again."
-          : `Gemini could not complete the request: ${message}`
-      });
+      const userMessage = geminiResponse.status === 429
+        ? "Gemini is rate-limiting requests. The server retried where appropriate; please wait a little before trying again."
+        : geminiResponse.status === 503
+          ? "Gemini is temporarily busy. The server automatically retried the request; please wait a few seconds and try again."
+          : `Gemini could not complete the request: ${message}`;
+
+      return res.status(status).json({ error: userMessage });
     }
 
     const text = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
