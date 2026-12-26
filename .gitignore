@@ -11,6 +11,14 @@ node_modules/
 dist/
 build/
 
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
 # OS / editor files
 .DS_Store
 Thumbs.db

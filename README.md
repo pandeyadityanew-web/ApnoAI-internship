@@ -1,25 +1,36 @@
 # ApnoAI Internship — AI/ML Track
 
-A collection of projects and learning assignments completed as part of the ApnoAI AI/ML internship.
+A structured repository containing the three core assignments completed as part of the **ApnoAI AI/ML Internship** track, progressing from exploratory data analysis to supervised machine learning and a full-stack LLM-powered web application.
 
-## Internship progress
+## Internship Progress
 
-| Task | Project | Status |
+| Task | Title | Status |
 |---|---|---|
-| 01 | Open the Data, Find the Patterns | Passed |
-| 02 | Train Your First Model | Passed |
-| 03 | AI Career Copilot — Engineer Your First LLM Product | In progress |
+| Task 1 | Open the Data, Find the Patterns | **PASSED** |
+| Task 2 | Train Your First Model | **PASSED** |
+| Task 3 | AI Career Copilot — CareerPilot AI | Completed locally, deployment/submission pending |
 
-## Repository structure
+## Technology Stack
+
+- **Data Analysis & Visualisation:** Python, Pandas, Matplotlib, Seaborn, Jupyter Notebooks
+- **Machine Learning:** scikit-learn (train/test split, Decision Tree, Random Forest, accuracy score, confusion matrix)
+- **Web & AI Application (Task 3):** HTML, CSS, JavaScript, Node.js, Vercel Serverless Functions, Google Gemini API (`gemini-3.5-flash-lite`)
+- **Version Control & Hosting:** Git, GitHub, Vercel
+
+## Repository Structure
 
 ```text
 ApnoAI-internship/
+│
 ├── README.md
 ├── .gitignore
+│
 ├── task-01-data-exploration/
 │   └── task-01-data-exploration.ipynb
+│
 ├── task-02-model-training/
 │   └── task-02-model-training.ipynb
+│
 └── task-03-careerpilot-ai/
     ├── index.html
     ├── package.json
@@ -28,40 +39,63 @@ ApnoAI-internship/
         └── analyze.js
 ```
 
-## Task 01 — Data Exploration
+## Task Descriptions
 
-Exploratory data analysis and data cleaning using Python and Pandas. The completed notebook was submitted to ApnoAI and approved.
+### Task 1 — Open the Data, Find the Patterns (`PASSED`)
 
-## Task 02 — First Machine Learning Model
+Exploratory data analysis, data cleaning, Pandas, statistical analysis and visualisation on the ApnoAI Intern Activity dataset (50 records). Includes track distributions, summary statistics, correlation charts (such as hours per week vs. quiz score), and saved notebook outputs.
 
-Trained and evaluated Decision Tree and Random Forest classifiers on the Iris dataset. Experimented with train/test ratios and interpreted model performance using a confusion matrix. Both models achieved 100% test accuracy on the selected 80/20 split. The completed notebook was submitted to ApnoAI and approved.
+- Notebook: [`task-01-data-exploration/task-01-data-exploration.ipynb`](task-01-data-exploration/task-01-data-exploration.ipynb)
 
-## Task 03 — CareerPilot AI
+### Task 2 — Train Your First Model (`PASSED`)
 
-An AI-powered resume-to-job-description analysis application using Google's Gemini API. It produces an estimated match score, an overall assessment, relevant strengths, keywords to review, and actionable improvements.
+Supervised classification on the Iris dataset (150 samples, 3 species, 4 features), covering train/test split, Decision Tree and Random Forest classifiers, model accuracy evaluation, confusion matrix visualisation, experimentation with different test sizes, and written key insights.
 
-The application uses a Vercel serverless API endpoint so the Gemini API key can be stored as a server-side environment variable.
+- Notebook: [`task-02-model-training/task-02-model-training.ipynb`](task-02-model-training/task-02-model-training.ipynb)
 
-**Status:** Under development and testing.
+### Task 3 — AI Career Copilot: CareerPilot AI (`Completed locally, deployment/submission pending`)
 
-## Run Task 03 locally
+CareerPilot AI is a Gemini-powered resume-to-job-description analyzer designed for students and recent graduates targeting internships and entry-level tech roles. It produces an estimated alignment score, overall assessment, relevant strengths, missing keywords, and prioritized actionable improvements via a structured JSON response from a serverless backend.
 
-1. Install Node.js and the Vercel CLI.
-2. Create a `.env` file in the Task 03 project directory:
-   ```env
-   GEMINI_API_KEY=your_api_key
+- Source & Docs: [`task-03-careerpilot-ai/`](task-03-careerpilot-ai/)
+- Live Deployment: _Pending Vercel deployment (URL to be added once deployed)_
+
+## Learning Outcomes
+
+- Cleaning, summarizing, and visualizing tabular datasets with Pandas, Matplotlib, and Seaborn.
+- Building and evaluating classification models with scikit-learn, interpreting confusion matrices, and comparing model families (Decision Tree vs. Random Forest).
+- Designing constrained system prompts and structured JSON output schemas for LLM applications.
+- Securing API keys server-side using environment variables in a Vercel serverless function.
+- Organizing multi-task ML and software engineering projects cleanly with Git and GitHub.
+
+## Setup Instructions for Task 3 (CareerPilot AI)
+
+1. Install **Node.js (LTS)** and the **Vercel CLI**:
+   ```bash
+   npm install -g vercel
    ```
-3. Run `vercel dev` from that directory.
-4. Open the local URL printed by Vercel.
+2. Navigate to the Task 3 directory:
+   ```bash
+   cd task-03-careerpilot-ai
+   ```
+3. Create a local `.env` file (never commit this file):
+   ```env
+   GEMINI_API_KEY=your_google_ai_studio_api_key
+   ```
+4. Start the local Vercel development server:
+   ```bash
+   vercel dev
+   ```
+5. Open the local URL printed by Vercel in your browser.
 
-See the Task 03 README for deployment instructions.
+For full documentation on architecture, prompt design, deployment, and security, see [`task-03-careerpilot-ai/README.md`](task-03-careerpilot-ai/README.md).
 
 ## Security
 
 - Never commit `.env`, API keys, tokens, or credentials.
-- Configure `GEMINI_API_KEY` in Vercel Project Settings → Environment Variables.
-- The resume-match score is an AI-generated heuristic, not an official ATS score or hiring prediction.
+- Configure `GEMINI_API_KEY` as a server-side environment variable in Vercel Project Settings.
+- The alignment score produced by CareerPilot AI is an AI-generated heuristic, not an official ATS score or hiring prediction.
 
 ---
 
-Built as part of the ApnoAI AI/ML internship.
+Built by Aditya Pandey as part of the ApnoAI AI/ML internship.
