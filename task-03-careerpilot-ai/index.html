@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="CareerPilot AI compares your resume with a job description and gives practical, evidence-based feedback.">
+  <title>CareerPilot AI — Resume Analyzer</title>
+  <style>
+    :root {
+      --ink:#142033; --muted:#64748b; --paper:#f5f7fb; --card:#fff;
+      --line:#e2e8f0; --accent:#6658e8; --accent-dark:#5144c6;
+      --green:#16845b; --amber:#a16207; --red:#b42318;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+    header{background:radial-gradient(circle at 85% 10%,#6256d455,transparent 30%),linear-gradient(135deg,#101827,#202b43);color:#fff;padding:54px 20px 48px;text-align:center}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #ffffff35;border-radius:999px;padding:6px 12px;font-size:11px;letter-spacing:.12em;font-weight:800;color:#d8d5ff}
+    h1{font-size:clamp(34px,5vw,52px);line-height:1.08;letter-spacing:-.045em;margin:18px 0 12px}
+    h1 span{color:#a9a1ff}
+    header p{max-width:650px;margin:0 auto;color:#d1d8e6;font-size:16px}
+    .wrap{max-width:1120px;margin:0 auto;padding:30px 20px 56px}
+    .intro{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:18px}
+    .intro h2{font-size:22px;margin:0 0 4px;letter-spacing:-.02em}
+    .intro p{margin:0;color:var(--muted);font-size:14px}
+    .privacy{font-size:12px;color:#475569;background:#eef2ff;border:1px solid #dfe3ff;padding:8px 12px;border-radius:10px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 28px #14203308}
+    .panel h3{font-size:15px;margin:0 0 12px;display:flex;gap:9px;align-items:center}
+    .num{width:27px;height:27px;border-radius:8px;background:#efedff;color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:12px}
+    textarea{width:100%;min-height:255px;resize:vertical;border:1px solid #d8deea;border-radius:12px;padding:14px;font:14px/1.55 inherit;color:var(--ink);background:#fbfcff}
+    textarea:focus{outline:3px solid #6658e822;border-color:var(--accent)}
+    textarea::placeholder{color:#94a3b8}
+    .field-foot{font-size:11px;color:#8490a2;margin-top:7px}
+    .actions{display:flex;align-items:center;gap:14px;margin-top:18px}
+    button{border:0;border-radius:12px;background:var(--accent);color:#fff;padding:14px 22px;font-weight:750;font-size:14px;cursor:pointer;box-shadow:0 7px 18px #6658e833;transition:.18s}
+    button:hover{background:var(--accent-dark);transform:translateY(-1px)}
+    button:disabled{opacity:.6;cursor:wait;transform:none}
+    .fine{font-size:12px;color:var(--muted)}
+    .status{margin-top:20px}
+    .notice{padding:14px 16px;border-radius:12px;font-size:13px}
+    .notice.error{background:#fff1f0;border:1px solid #ffd1cc;color:#912018}
+    .notice.info{background:#eef2ff;border:1px solid #dfe3ff;color:#3730a3}
+    .loading{padding:34px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--muted)}
+    .spinner{width:28px;height:28px;border:3px solid #e3e6ef;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .results{margin-top:24px}
+    .result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .result-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:21px;box-shadow:0 5px 18px #14203306}
+    .result-card h3{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#64748b;margin:0 0 13px}
+    .score-card{grid-column:1/-1;display:flex;align-items:center;gap:25px}
+    .score{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--accent) var(--deg),#e9eaf2 0);position:relative}
+    .score:before{content:"";position:absolute;inset:8px;border-radius:50%;background:white}
+    .score strong{position:relative;font-size:32px;letter-spacing:-.04em}
+    .score-copy h2{margin:0 0 5px;font-size:20px}
+    .score-copy p{margin:0;color:var(--muted);font-size:13px}
+    .result-card p{font-size:14px;margin:0}
+    ul{padding:0;margin:0;list-style:none}
+    li{font-size:13px;padding:10px 0;border-bottom:1px solid #eef0f5}
+    li:last-child{border:0;padding-bottom:0}
+    li:before{content:"•";color:var(--accent);font-weight:900;margin-right:9px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{background:#f0efff;border:1px solid #e0ddff;color:#4e43b8;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:650}
+    .disclaimer{margin-top:16px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:13px 15px;color:#854d0e;font-size:12px}
+    footer{text-align:center;color:#8a94a6;padding:24px 16px;border-top:1px solid var(--line);font-size:12px}
+    @media(max-width:760px){.grid,.result-grid{grid-template-columns:1fr}.intro{display:block}.privacy{display:inline-block;margin-top:12px}.score-card{grid-column:auto;align-items:flex-start}.score{width:88px;height:88px}.score-copy h2{font-size:17px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">✦ GEMINI-POWERED CAREER TOOL</div>
+    <h1>CareerPilot <span>AI</span></h1>
+    <p>Make your next application stronger. Compare your resume with a role and get focused, practical feedback.</p>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h2>Resume match analysis</h2>
+        <p>Use the complete resume and job description for a more useful comparison.</p>
+      </div>
+      <div class="privacy">🔒 Your API key stays on the server.</div>
+    </div>
+
+    <section class="grid" aria-label="Resume and job description inputs">
+      <div class="panel">
+        <h3><span class="num">01</span> Your resume</h3>
+        <textarea id="resume" maxlength="18000" placeholder="Paste your resume text here…&#10;&#10;Include education, skills, projects, internships, experience and achievements."></textarea>
+        <div class="field-foot"><span id="resumeCount">0</span>/18,000 characters</div>
+      </div>
+      <div class="panel">
+        <h3><span class="num">02</span> Target job description</h3>
+        <textarea id="jobDesc" maxlength="14000" placeholder="Paste the complete job description here…&#10;&#10;Include role title, responsibilities, required skills and qualifications."></textarea>
+        <div class="field-foot"><span id="jobCount">0</span>/14,000 characters</div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="analyzeBtn" type="button">Analyze my resume&nbsp; →</button>
+      <span class="fine">Usually takes a few seconds.</span>
+    </div>
+    <div id="status" class="status" aria-live="polite"></div>
+    <section id="results" class="results" aria-live="polite"></section>
+  </main>
+
+  <footer>Built by Aditya Pandey · ApnoAI AI/ML Intern · Powered by Google Gemini</footer>
+
+<script>
+  const resumeEl = document.getElementById("resume");
+  const jobEl = document.getElementById("jobDesc");
+  const button = document.getElementById("analyzeBtn");
+  const statusEl = document.getElementById("status");
+  const resultsEl = document.getElementById("results");
+
+  resumeEl.addEventListener("input", () => document.getElementById("resumeCount").textContent = resumeEl.value.length.toLocaleString());
+  jobEl.addEventListener("input", () => document.getElementById("jobCount").textContent = jobEl.value.length.toLocaleString());
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[char]);
+  }
+
+  function listItems(items) {
+    return `<ul>${items.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>`;
+  }
+
+  function renderResults(data) {
+    const score = Math.max(0, Math.min(100, Number(data.ats_score)));
+    const label = score >= 80 ? "Strong alignment" : score >= 60 ? "Promising, with gaps" : score >= 40 ? "Some relevant overlap" : "Significant gaps to address";
+    resultsEl.innerHTML = `
+      <div class="result-grid">
+        <article class="result-card score-card">
+          <div class="score" style="--deg:${score * 3.6}deg"><strong>${score}</strong></div>
+          <div class="score-copy"><h2>${label}</h2><p>Estimated resume-to-role alignment. This is an AI-generated heuristic, not an official ATS score or hiring prediction.</p></div>
+        </article>
+        <article class="result-card"><h3>Overall assessment</h3><p>${escapeHTML(data.summary)}</p></article>
+        <article class="result-card"><h3>Relevant strengths</h3>${listItems(data.strengths)}</article>
+        <article class="result-card"><h3>Keywords to review</h3>
+          <div class="chips">${data.missing_keywords.length ? data.missing_keywords.map(k => `<span class="chip">${escapeHTML(k)}</span>`).join("") : "<span class='fine'>No clear missing keywords identified.</span>"}</div>
+        </article>
+        <article class="result-card"><h3>Actionable improvements</h3>${listItems(data.improvements)}</article>
+      </div>
+      <div class="disclaimer"><strong>Use your judgment:</strong> Only add skills or experience that you genuinely have. Do not insert keywords just to manipulate screening systems. Review every suggestion before editing your resume.</div>`;
+  }
+
+  button.addEventListener("click", async () => {
+    const resume = resumeEl.value.trim();
+    const jobDescription = jobEl.value.trim();
+    resultsEl.innerHTML = "";
+    statusEl.innerHTML = "";
+
+    if (resume.length < 80 || jobDescription.length < 80) {
+      statusEl.innerHTML = `<div class="notice error">Please provide a fuller resume and job description (at least 80 characters each).</div>`;
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Analyzing…";
+    statusEl.innerHTML = `<div class="loading"><div class="spinner"></div><strong>Comparing your resume with the role…</strong><br><span class="fine">Gemini is preparing your feedback.</span></div>`;
+
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resume, jobDescription })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "The analysis request failed. Please try again.");
+      renderResults(payload);
+      statusEl.innerHTML = "";
+      resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      statusEl.innerHTML = `<div class="notice error">${escapeHTML(error.message || "Something went wrong.")}</div>`;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Analyze my resume →";
+    }
+  });
+</script>
+</body>
+</html>
